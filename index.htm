@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>미세먼지 대시보드</title>
+    <style>
+        /* 예쁘게 디자인하기 */
+        body { font-family: 'Malgun Gothic', sans-serif; background: #eef2f3; text-align: center; }
+        .box { background: white; width: 350px; margin: 50px auto; padding: 20px; border-radius: 20px; shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; }
+        #info { font-size: 1.2rem; margin: 20px 0; color: #007bff; }
+        select, button { padding: 10px; border-radius: 5px; border: 1px solid #ddd; }
+        button { background: #007bff; color: white; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>🌫️ 대기질 조회</h1>
+        <select id="area">
+            <option value="서울">서울</option>
+            <option value="경기">경기</option>
+            <option value="부산">부산</option>
+            <option value="인천">인천</option>
+        </select>
+        <button onclick="loadData()">조회</button>
+        <div id="info">지역을 선택해 주세요.</div>
+    </div>
+
+    <script>
+        async function loadData() {
+            const key = '1a10badc8e7f0623a5db101c1f12e6eb6353993911572f56fd24fd6a0a21febd';
+            const sido = document.getElementById('area').value;
+            const infoDiv = document.getElementById('info');
+            
+            infoDiv.innerText = "데이터 불러오는 중...";
+
+            // 공공데이터 API 연결 (CORS 우회 등을 위해 https 사용 권장)
+            const url = `https://apis.data.go.kr/B552584/ArpltnInforInqireSvc/getCtprvnRltmMesureDnsty?serviceKey=${key}&returnType=json&sidoName=${encodeURIComponent(sido)}&ver=1.0`;
+
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                const item = data.response.body.items[0]; // 가장 최근 데이터
+                
+                infoDiv.innerHTML = `
+                    <strong>${item.stationName} 측정소</strong><br>
+                    미세먼지: ${item.pm10Value} ㎍/㎥<br>
+                    상태: ${item.pm10Value <= 30 ? '😀 좋음' : '😐 보통/나쁨'}
+                `;
+            } catch (e) {
+                infoDiv.innerText = "오류 발생! 키 활성화를 기다리거나 코드를 확인하세요.";
+            }
+        }
+    </script>
+</body>
+</html>

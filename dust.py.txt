@@ -1,0 +1,19 @@
+# 2단계: API가 잘 작동하는지 확인하는 파이썬 코드
+import requests
+
+# 공유해주신 인증키
+service_key = '1a10badc8e7f0623a5db101c1f12e6eb6353993911572f56fd24fd6a0a21febd'
+
+# API 호출 주소
+url = 'http://apis.data.go.kr/B552584/ArpltnInforInqireSvc/getCtprvnRltmMesureDnsty'
+params = {
+    'serviceKey': service_key,
+    'returnType': 'json',
+    'numOfRows': '10',
+    'pageNo': '1',
+    'sidoName': '서울', # 확인할 지역
+    'ver': '1.0'
+}
+
+response = requests.get(url, params=params)
+print(response.json()) # 결과가 화면에 나오면 성공!
